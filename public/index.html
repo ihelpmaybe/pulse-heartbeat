@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="projects-wrap projects-fixed">
@@ -71,11 +71,12 @@
     <p class="note">
       Chain uptime counts <strong>UP</strong> and <strong>DEGRADED</strong> as alive
       (at least one public RPC answered chain&nbsp;369 with a block).
-      A single dead gateway is not “PulseChain down.” Keep this page open or run
-      <code>npm start</code> on a always-on box to accumulate history.
+      A single dead gateway is not “PulseChain down.” This GitHub Pages build probes
+      from your browser and keeps history in localStorage; <code>npm start</code> on a
+      machine accumulates shared disk history.
     </p>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script type="module" src="/app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>

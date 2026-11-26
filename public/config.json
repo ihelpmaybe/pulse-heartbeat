@@ -1,0 +1,48 @@
+{
+  "chainId": 369,
+  "network": "PulseChain mainnet",
+  "probeIntervalMs": 60000,
+  "requestTimeoutMs": 8000,
+  "staleBlockMs": 180000,
+  "historyMaxSamples": 50000,
+  "endpoints": [
+    {
+      "id": "official",
+      "name": "rpc.pulsechain.com",
+      "url": "https://rpc.pulsechain.com",
+      "kind": "rpc"
+    },
+    {
+      "id": "publicnode",
+      "name": "PublicNode",
+      "url": "https://pulsechain.publicnode.com",
+      "kind": "rpc"
+    },
+    {
+      "id": "lite-pi",
+      "name": "Project Pi lite",
+      "url": "https://rpc.lite.projectpi.xyz",
+      "kind": "rpc"
+    },
+    {
+      "id": "pulsechainstats",
+      "name": "PulseChainStats",
+      "url": "https://rpc.pulsechainstats.com",
+      "kind": "rpc"
+    }
+  ],
+  "explorers": [
+    {
+      "id": "scan",
+      "name": "scan.pulsechain.com",
+      "url": "https://api.scan.pulsechain.com/api?module=stats&action=ethsupply",
+      "kind": "blockscout-stats"
+    },
+    {
+      "id": "scan-site",
+      "name": "scan site",
+      "url": "https://scan.pulsechain.com/",
+      "kind": "http"
+    }
+  ]
+}

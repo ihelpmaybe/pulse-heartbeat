@@ -1,0 +1,35 @@
+{
+  "items": [
+    {
+      "id": "pulse-heartbeat",
+      "name": "Pulse Heartbeat",
+      "href": "https://ihelpmaybe.github.io/pulse-heartbeat/",
+      "note": "this page",
+      "current": true
+    },
+    {
+      "id": "hub",
+      "name": "ihelpmaybe hub",
+      "href": "https://ihelpmaybe.github.io/",
+      "note": "sites"
+    },
+    {
+      "id": "pulse-trezor",
+      "name": "Pulse Perch",
+      "href": "https://ihelpmaybe.github.io/pulse-trezor/",
+      "note": "Trezor"
+    },
+    {
+      "id": "pulsechain-garden",
+      "name": "PulseChain Garden",
+      "href": "https://ihelpmaybe.github.io/pulsechain-garden/",
+      "note": "prompts"
+    },
+    {
+      "id": "repo",
+      "name": "GitHub repo",
+      "href": "https://github.com/ihelpmaybe/pulse-heartbeat",
+      "note": "source"
+    }
+  ]
+}

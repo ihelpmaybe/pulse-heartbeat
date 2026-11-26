@@ -1,4 +1,10 @@
 const $ = (id) => document.getElementById(id);
+const HISTORY_KEY = "pulse-heartbeat-history-v1";
+const LATEST_KEY = "pulse-heartbeat-latest-v1";
+const INTERVAL_MS = 60_000;
+
+/** @type {"server"|"pages"|null} */
+let mode = null;
 
 function toast(msg) {
   const el = $("toast");
@@ -28,6 +34,86 @@ function fmtTime(iso) {
     minute: "2-digit",
     second: "2-digit",
   });
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function readLocalHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalHistory(samples) {
+  const trimmed = samples.slice(-5000);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+}
+
+function appendLocalSample(sample) {
+  const compact = {
+    at: sample.checkedAt,
+    verdict: sample.verdict,
+    headBlock: sample.headBlock,
+    reachable: sample.rpc?.reachable ?? sample.rpc?.healthy,
+    healthy: sample.rpc?.healthy,
+    total: sample.rpc?.total,
+  };
+  const samples = readLocalHistory();
+  samples.push(compact);
+  writeLocalHistory(samples);
+  localStorage.setItem(LATEST_KEY, JSON.stringify(sample));
+  return samples;
+}
+
+function uptimePct(samples, windowMs) {
+  const cutoff = Date.now() - windowMs;
+  const inWin = samples.filter((s) => {
+    const t = Date.parse(s.at);
+    return Number.isFinite(t) && t >= cutoff;
+  });
+  if (!inWin.length) return null;
+  const ok = inWin.filter((s) => s.verdict === "UP" || s.verdict === "DEGRADED").length;
+  return Math.round((ok / inWin.length) * 10000) / 100;
+}
+
+function gatewayPct(samples, windowMs) {
+  const cutoff = Date.now() - windowMs;
+  const inWin = samples.filter((s) => {
+    const t = Date.parse(s.at);
+    return Number.isFinite(t) && t >= cutoff && s.total > 0;
+  });
+  if (!inWin.length) return null;
+  const ratios = inWin.map((s) => (s.reachable ?? s.healthy) / s.total);
+  const avg = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+  return Math.round(avg * 10000) / 100;
+}
+
+function localSummary(samples) {
+  const day = 86_400_000;
+  return {
+    sampleCount: samples.length,
+    firstAt: samples[0]?.at ?? null,
+    lastAt: samples[samples.length - 1]?.at ?? null,
+    chainUptime: {
+      h24: uptimePct(samples, day),
+      d7: uptimePct(samples, 7 * day),
+      d30: uptimePct(samples, 30 * day),
+    },
+    avgGatewayHealth: {
+      h24: gatewayPct(samples, day),
+      d7: gatewayPct(samples, 7 * day),
+      d30: gatewayPct(samples, 30 * day),
+    },
+    recent: samples.slice(-96),
+  };
 }
 
 function renderStats(sample, summary) {
@@ -67,13 +153,13 @@ function renderEndpoints(list, mountId) {
   el.innerHTML = list
     .map((ep) => {
       const ok = ep.reachable || ep.healthy ? "1" : "0";
+      const sync = ep.syncing ? "1" : "0";
       const lineParts = [];
       if (ep.blockNumber != null) lineParts.push(`block ${fmtBlock(ep.blockNumber)}`);
       if (ep.latencyMs != null) lineParts.push(`${ep.latencyMs} ms`);
       if (ep.chainId != null) lineParts.push(`chain ${ep.chainId}`);
       if (ep.syncing) lineParts.push("syncing flag");
       if (ep.error) lineParts.push(`<span class="ep-err">${escapeHtml(ep.error)}</span>`);
-      const sync = ep.syncing ? "1" : "0";
       return `<article class="ep" data-ok="${ok}" data-sync="${sync}">
         <div class="ep-top">
           <div class="ep-name">${escapeHtml(ep.name)}</div>
@@ -83,14 +169,6 @@ function renderEndpoints(list, mountId) {
       </article>`;
     })
     .join("");
-}
-
-function escapeHtml(s) {
-  return String(s)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 function renderChart(samples) {
@@ -111,7 +189,7 @@ function renderChart(samples) {
     const up = r.verdict === "UP" || r.verdict === "DEGRADED";
     const y = up ? h * 0.28 : h * 0.78;
     const color = r.verdict === "UP" ? "#3ecf8e" : r.verdict === "DEGRADED" ? "#e8a838" : "#e24b4b";
-    return { x, y, color, up };
+    return { x, y, color };
   });
   const line = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
   const dots = pts
@@ -138,13 +216,12 @@ function render(payload) {
   $("verdictBig").textContent = sample.verdict;
   $("verdictDetail").textContent = sample.verdictDetail;
   $("shareText").textContent = sample.shareLine;
+  const modeNote = mode === "pages" ? "browser probe · local history" : "auto every 60s";
   $("meta").innerHTML = [
     `Checked ${fmtTime(sample.checkedAt)}`,
     `${sample.network} · chain ${sample.chainId}`,
-    payload.intervalMs ? `auto every ${Math.round(payload.intervalMs / 1000)}s` : "",
-  ]
-    .filter(Boolean)
-    .join("<br>");
+    modeNote,
+  ].join("<br>");
 
   $("rpcSummary").textContent = sample.rpc
     ? `${sample.rpc.reachable ?? sample.rpc.healthy}/${sample.rpc.total} reachable · ${sample.rpc.healthy} ready`
@@ -156,11 +233,71 @@ function render(payload) {
   renderChart(summary?.recent || []);
 }
 
+async function detectMode() {
+  if (mode) return mode;
+  try {
+    const res = await fetch("api/live", { cache: "no-store" });
+    if (res.ok) {
+      mode = "server";
+      return mode;
+    }
+  } catch {
+    /* pages */
+  }
+  mode = "pages";
+  return mode;
+}
+
+async function pagesLive(force) {
+  let previous = null;
+  try {
+    previous = JSON.parse(localStorage.getItem(LATEST_KEY) || "null");
+  } catch {
+    previous = null;
+  }
+  const age = previous?.checkedAt ? Date.now() - Date.parse(previous.checkedAt) : Infinity;
+  if (!force && previous && age < INTERVAL_MS) {
+    return {
+      ok: true,
+      intervalMs: INTERVAL_MS,
+      sample: previous,
+      summary: localSummary(readLocalHistory()),
+    };
+  }
+
+  const [{ loadConfig, runProbe }, raw] = await Promise.all([
+    import("./probe-core.js"),
+    fetch("config.json", { cache: "no-store" }).then((r) => r.json()),
+  ]);
+  const config = loadConfig(raw);
+  const sample = await runProbe(config, previous);
+  const samples = appendLocalSample(sample);
+  return {
+    ok: true,
+    intervalMs: INTERVAL_MS,
+    sample,
+    summary: localSummary(samples),
+  };
+}
+
 async function loadLive(force = false) {
-  const url = force ? "/api/live?force=1" : "/api/live";
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  const m = await detectMode();
+  if (m === "server") {
+    const url = force ? "api/live?force=1" : "api/live";
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+  return pagesLive(force);
+}
+
+async function runProbeNow() {
+  const m = await detectMode();
+  if (m === "server") {
+    await fetch("api/probe", { method: "POST" });
+    return loadLive(false);
+  }
+  return pagesLive(true);
 }
 
 async function refresh(force = false) {
@@ -186,17 +323,14 @@ $("btnProbe").addEventListener("click", async () => {
   const btn = $("btnProbe");
   btn.disabled = true;
   btn.textContent = "Checking…";
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 45_000);
   try {
-    await fetch("/api/probe", { method: "POST", signal: ctrl.signal });
-    await refresh(false);
+    const data = await runProbeNow();
+    render(data);
     toast("Updated");
   } catch (err) {
     toast(err?.name === "AbortError" ? "Probe timed out" : err.message);
     await refresh(false);
   } finally {
-    clearTimeout(timer);
     btn.disabled = false;
     btn.textContent = "Check now";
   }
@@ -210,29 +344,42 @@ function setProjectsOpen(open) {
   btn.setAttribute("aria-expanded", open ? "true" : "false");
 }
 
+function renderProjectItems(items) {
+  const list = $("projectsList");
+  if (!items?.length) {
+    list.innerHTML = `<div class="empty">No projects listed</div>`;
+    return;
+  }
+  list.innerHTML = items
+    .map((p) => {
+      const note = escapeHtml(p.note || (p.source === "desk" ? "desk" : ""));
+      const cur = p.current ? ` aria-current="page"` : "";
+      return `<a href="${escapeHtml(p.href)}"${cur} ${p.current ? "" : 'target="_blank" rel="noopener"'}>
+        <span class="proj-name">${escapeHtml(p.name)}</span>
+        <span class="proj-note">${note}</span>
+      </a>`;
+    })
+    .join("");
+}
+
 async function loadProjects() {
   const list = $("projectsList");
   if (!list) return;
   try {
-    const res = await fetch("/api/projects", { cache: "no-store" });
+    const m = await detectMode();
+    if (m === "server") {
+      const res = await fetch("api/projects", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        renderProjectItems(data.items || []);
+        return;
+      }
+    }
+    const res = await fetch("projects-static.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    const items = data.items || [];
-    if (!items.length) {
-      list.innerHTML = `<div class="empty">No projects listed</div>`;
-      return;
-    }
-    list.innerHTML = items
-      .map((p) => {
-        const note = escapeHtml(p.note || (p.source === "desk" ? "desk" : ""));
-        const cur = p.current ? ` aria-current="page"` : "";
-        return `<a href="${escapeHtml(p.href)}"${cur} ${p.current ? "" : 'target="_blank" rel="noopener"'}>
-          <span class="proj-name">${escapeHtml(p.name)}</span>
-          <span class="proj-note">${note}</span>
-        </a>`;
-      })
-      .join("");
-  } catch (err) {
+    renderProjectItems(data.items || []);
+  } catch {
     list.innerHTML = `<div class="empty">Couldn’t load projects</div>`;
   }
 }
@@ -254,5 +401,5 @@ document.addEventListener("keydown", (e) => {
 });
 
 await loadProjects();
-await refresh(false);
+await refresh(true);
 setInterval(() => refresh(false), 30_000);

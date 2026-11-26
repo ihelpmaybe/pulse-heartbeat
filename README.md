@@ -16,7 +16,12 @@ Zero dependencies. Node 18+.
 
 Chain uptime % counts **UP + DEGRADED** as alive. Explorer checks are a **side signal** only — they never mark the chain down by themselves.
 
-## Run
+## Live
+
+- GitHub Pages: https://ihelpmaybe.github.io/pulse-heartbeat/
+- Hub tile: https://ihelpmaybe.github.io/
+
+## Run locally
 
 ```bash
 npm start
