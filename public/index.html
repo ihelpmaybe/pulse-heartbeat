@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulse Heartbeat — PulseChain uptime</title>
+  <meta name="description" content="Live multi-RPC PulseChain heartbeat. Separates chain uptime from flaky public gateways." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=5" />
+</head>
+<body>
+  <div class="projects-wrap projects-fixed">
+    <button type="button" class="projects-btn" id="btnProjects" aria-expanded="false" aria-haspopup="true">
+      Projects
+      <span class="chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="projects-menu" id="projectsMenu" hidden>
+      <div class="projects-head">Other projects</div>
+      <div class="projects-list" id="projectsList">Loading…</div>
+    </div>
+  </div>
+  <div class="shell">
+    <header class="top">
+      <div>
+        <h1 class="brand">Pulse <span>Heartbeat</span></h1>
+        <p class="sub">Is the chain down — or just someone’s RPC?</p>
+      </div>
+      <div class="meta" id="meta">Loading…</div>
+    </header>
+
+    <section class="hero">
+      <div class="verdict-card" id="verdictCard" data-verdict="UP">
+        <div>
+          <div class="verdict-label"><span class="beat" aria-hidden="true"></span> Chain verdict</div>
+          <p class="verdict-big" id="verdictBig">…</p>
+          <p class="verdict-detail" id="verdictDetail">Probing public RPCs…</p>
+        </div>
+      </div>
+      <div class="share-box">
+        <h2>Reply when someone says “Pulse is down”</h2>
+        <div class="share-text" id="shareText">—</div>
+        <div class="actions">
+          <button type="button" class="primary" id="btnCopy">Copy share line</button>
+          <button type="button" id="btnProbe">Check now</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <div class="section-head">
+      <h2>Recent checks</h2>
+      <p>Green = chain reachable · red = all probed gateways failed</p>
+    </div>
+    <div class="chart-wrap" id="chart"></div>
+
+    <div class="section-head">
+      <h2>Public RPCs</h2>
+      <p id="rpcSummary">—</p>
+    </div>
+    <div class="grid" id="rpcGrid"></div>
+
+    <div class="section-head">
+      <h2>Explorers</h2>
+      <p>Side signal — explorer outage ≠ chain halt</p>
+    </div>
+    <div class="grid" id="explorerGrid"></div>
+
+    <p class="note">
+      Chain uptime counts <strong>UP</strong> and <strong>DEGRADED</strong> as alive
+      (at least one public RPC answered chain&nbsp;369 with a block).
+      A single dead gateway is not “PulseChain down.” Keep this page open or run
+      <code>npm start</code> on a always-on box to accumulate history.
+    </p>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/app.js?v=5"></script>
+</body>
+</html>

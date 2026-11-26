@@ -1,0 +1,13 @@
+{
+  "deskBase": "http://127.0.0.1:8765",
+  "deskProjectsPath": "../tts/out/projects.json",
+  "currentId": "pulse-heartbeat",
+  "extras": [
+    {
+      "id": "pulse-heartbeat",
+      "name": "Pulse Heartbeat",
+      "href": "http://127.0.0.1:8787/",
+      "note": "this page"
+    }
+  ]
+}

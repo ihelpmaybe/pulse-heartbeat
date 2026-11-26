@@ -1,0 +1,258 @@
+const $ = (id) => document.getElementById(id);
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+function fmtBlock(n) {
+  if (n == null) return "—";
+  return Number(n).toLocaleString();
+}
+
+function fmtPct(n) {
+  if (n == null) return "—";
+  return `${n.toFixed(2)}%`;
+}
+
+function fmtTime(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
+function renderStats(sample, summary) {
+  const s = sample || {};
+  const cu = summary?.chainUptime || {};
+  const gw = summary?.avgGatewayHealth || {};
+  const cards = [
+    { k: "Head block", v: fmtBlock(s.headBlock), h: "max across reachable RPCs" },
+    {
+      k: "RPCs up",
+      v: s.rpc ? `${s.rpc.reachable ?? s.rpc.healthy}/${s.rpc.total}` : "—",
+      h: s.rpc?.healthy != null ? `${s.rpc.healthy} ready (not syncing)` : "this check",
+    },
+    { k: "Chain 24h", v: fmtPct(cu.h24), h: "UP + DEGRADED" },
+    { k: "Chain 7d", v: fmtPct(cu.d7), h: "rolling" },
+    { k: "Chain 30d", v: fmtPct(cu.d30), h: "rolling" },
+    { k: "Gateway 24h", v: fmtPct(gw.h24), h: "avg healthy share" },
+    {
+      k: "Samples",
+      v: summary?.sampleCount != null ? String(summary.sampleCount) : "—",
+      h: summary?.firstAt ? `since ${fmtTime(summary.firstAt)}` : "keep probing",
+    },
+  ];
+  $("stats").innerHTML = cards
+    .map(
+      (c) => `<div class="stat"><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="h">${c.h}</div></div>`
+    )
+    .join("");
+}
+
+function renderEndpoints(list, mountId) {
+  const el = $(mountId);
+  if (!list?.length) {
+    el.innerHTML = `<div class="ep"><div class="ep-name">None configured</div></div>`;
+    return;
+  }
+  el.innerHTML = list
+    .map((ep) => {
+      const ok = ep.reachable || ep.healthy ? "1" : "0";
+      const lineParts = [];
+      if (ep.blockNumber != null) lineParts.push(`block ${fmtBlock(ep.blockNumber)}`);
+      if (ep.latencyMs != null) lineParts.push(`${ep.latencyMs} ms`);
+      if (ep.chainId != null) lineParts.push(`chain ${ep.chainId}`);
+      if (ep.syncing) lineParts.push("syncing flag");
+      if (ep.error) lineParts.push(`<span class="ep-err">${escapeHtml(ep.error)}</span>`);
+      const sync = ep.syncing ? "1" : "0";
+      return `<article class="ep" data-ok="${ok}" data-sync="${sync}">
+        <div class="ep-top">
+          <div class="ep-name">${escapeHtml(ep.name)}</div>
+          <div class="ep-status">${escapeHtml(ep.status || (ep.reachable || ep.healthy ? "ok" : "down"))}</div>
+        </div>
+        <div class="ep-line">${lineParts.join(" · ") || "—"}</div>
+      </article>`;
+    })
+    .join("");
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function renderChart(samples) {
+  const el = $("chart");
+  const rows = samples?.length ? samples : [];
+  if (rows.length < 2) {
+    el.innerHTML = `<svg viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Not enough history yet">
+      <text x="2" y="14" fill="#5e5a54" font-size="4" font-family="monospace">History builds as probes run…</text>
+    </svg>`;
+    return;
+  }
+  const w = 600;
+  const h = 72;
+  const pad = 4;
+  const n = rows.length;
+  const pts = rows.map((r, i) => {
+    const x = pad + (i / (n - 1)) * (w - pad * 2);
+    const up = r.verdict === "UP" || r.verdict === "DEGRADED";
+    const y = up ? h * 0.28 : h * 0.78;
+    const color = r.verdict === "UP" ? "#3ecf8e" : r.verdict === "DEGRADED" ? "#e8a838" : "#e24b4b";
+    return { x, y, color, up };
+  });
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const dots = pts
+    .map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.2" fill="${p.color}" />`)
+    .join("");
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Uptime sparkline">
+    <line x1="${pad}" y1="${h * 0.28}" x2="${w - pad}" y2="${h * 0.28}" stroke="#2a2a32" stroke-dasharray="3 4" />
+    <line x1="${pad}" y1="${h * 0.78}" x2="${w - pad}" y2="${h * 0.78}" stroke="#2a2a32" stroke-dasharray="3 4" />
+    <path d="${line}" fill="none" stroke="#9a958c" stroke-width="1.5" />
+    ${dots}
+  </svg>`;
+}
+
+function render(payload) {
+  const sample = payload.sample;
+  const summary = payload.summary;
+  if (!sample) {
+    $("verdictBig").textContent = "…";
+    $("verdictDetail").textContent = payload.lastError || "No sample yet";
+    return;
+  }
+
+  $("verdictCard").dataset.verdict = sample.verdict;
+  $("verdictBig").textContent = sample.verdict;
+  $("verdictDetail").textContent = sample.verdictDetail;
+  $("shareText").textContent = sample.shareLine;
+  $("meta").innerHTML = [
+    `Checked ${fmtTime(sample.checkedAt)}`,
+    `${sample.network} · chain ${sample.chainId}`,
+    payload.intervalMs ? `auto every ${Math.round(payload.intervalMs / 1000)}s` : "",
+  ]
+    .filter(Boolean)
+    .join("<br>");
+
+  $("rpcSummary").textContent = sample.rpc
+    ? `${sample.rpc.reachable ?? sample.rpc.healthy}/${sample.rpc.total} reachable · ${sample.rpc.healthy} ready`
+    : "—";
+
+  renderStats(sample, summary);
+  renderEndpoints(sample.rpc?.endpoints, "rpcGrid");
+  renderEndpoints(sample.explorers, "explorerGrid");
+  renderChart(summary?.recent || []);
+}
+
+async function loadLive(force = false) {
+  const url = force ? "/api/live?force=1" : "/api/live";
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function refresh(force = false) {
+  try {
+    const data = await loadLive(force);
+    render(data);
+  } catch (err) {
+    $("verdictDetail").textContent = `Failed to load: ${err.message}`;
+  }
+}
+
+$("btnCopy").addEventListener("click", async () => {
+  const text = $("shareText").textContent || "";
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Copied");
+  } catch {
+    toast("Copy failed");
+  }
+});
+
+$("btnProbe").addEventListener("click", async () => {
+  const btn = $("btnProbe");
+  btn.disabled = true;
+  btn.textContent = "Checking…";
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 45_000);
+  try {
+    await fetch("/api/probe", { method: "POST", signal: ctrl.signal });
+    await refresh(false);
+    toast("Updated");
+  } catch (err) {
+    toast(err?.name === "AbortError" ? "Probe timed out" : err.message);
+    await refresh(false);
+  } finally {
+    clearTimeout(timer);
+    btn.disabled = false;
+    btn.textContent = "Check now";
+  }
+});
+
+function setProjectsOpen(open) {
+  const menu = $("projectsMenu");
+  const btn = $("btnProjects");
+  if (!menu || !btn) return;
+  menu.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+async function loadProjects() {
+  const list = $("projectsList");
+  if (!list) return;
+  try {
+    const res = await fetch("/api/projects", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const items = data.items || [];
+    if (!items.length) {
+      list.innerHTML = `<div class="empty">No projects listed</div>`;
+      return;
+    }
+    list.innerHTML = items
+      .map((p) => {
+        const note = escapeHtml(p.note || (p.source === "desk" ? "desk" : ""));
+        const cur = p.current ? ` aria-current="page"` : "";
+        return `<a href="${escapeHtml(p.href)}"${cur} ${p.current ? "" : 'target="_blank" rel="noopener"'}>
+          <span class="proj-name">${escapeHtml(p.name)}</span>
+          <span class="proj-note">${note}</span>
+        </a>`;
+      })
+      .join("");
+  } catch (err) {
+    list.innerHTML = `<div class="empty">Couldn’t load projects</div>`;
+  }
+}
+
+$("btnProjects")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const open = $("projectsMenu")?.hidden !== false;
+  setProjectsOpen(open);
+});
+
+document.addEventListener("click", (e) => {
+  const wrap = document.querySelector(".projects-wrap");
+  if (!wrap || wrap.contains(e.target)) return;
+  setProjectsOpen(false);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") setProjectsOpen(false);
+});
+
+await loadProjects();
+await refresh(false);
+setInterval(() => refresh(false), 30_000);
