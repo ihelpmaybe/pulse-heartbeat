@@ -507,6 +507,36 @@ button:disabled {
   max-width: 70ch;
 }
 
+.site-donate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--line, #333) 70%, transparent);
+  color: var(--faint);
+  font-size: 0.78rem;
+}
+
+.site-donate-addr {
+  font-family: var(--mono, "IBM Plex Mono", monospace);
+  font-size: 0.74rem;
+  color: var(--ink, inherit);
+}
+
+.site-donate-copy {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--line, #444) 80%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--faint);
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.45rem;
+  cursor: pointer;
+}
+
 .toast {
   position: fixed;
   bottom: 1.25rem;

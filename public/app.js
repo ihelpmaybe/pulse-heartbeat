@@ -400,6 +400,22 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") setProjectsOpen(false);
 });
 
+const DONATE_ADDR = "0x64fB4919D9336a059cbD5F4428E319d0F232F64d";
+$("btnCopyDonate")?.addEventListener("click", async () => {
+  const btn = $("btnCopyDonate");
+  try {
+    await navigator.clipboard.writeText(DONATE_ADDR);
+    if (btn) {
+      btn.textContent = "Copied";
+      setTimeout(() => {
+        btn.textContent = "Copy";
+      }, 1600);
+    }
+  } catch {
+    /* ignore */
+  }
+});
+
 await loadProjects();
 await refresh(true);
 setInterval(() => refresh(false), 30_000);
