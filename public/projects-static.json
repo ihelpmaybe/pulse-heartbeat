@@ -8,6 +8,18 @@
       "current": true
     },
     {
+      "id": "pulse-bridge-heartbeat",
+      "name": "Pulse Bridge Heartbeat",
+      "href": "https://ihelpmaybe.github.io/pulse-bridge-heartbeat/",
+      "note": "OmniBridge"
+    },
+    {
+      "id": "pulse-eth-heartbeat",
+      "name": "Pulse Eth Heartbeat",
+      "href": "https://ihelpmaybe.github.io/pulse-eth-heartbeat/",
+      "note": "Ethereum"
+    },
+    {
       "id": "hub",
       "name": "ihelpmaybe hub",
       "href": "https://ihelpmaybe.github.io/",
