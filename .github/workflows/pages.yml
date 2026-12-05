@@ -33,7 +33,7 @@ jobs:
         run: |
           node scripts/sync-public.mjs
           node scripts/assert-omnibridge.mjs
-          node --test test/**/*.test.mjs
+          node --test test/
 
       - name: Build viz lane
         working-directory: viz
