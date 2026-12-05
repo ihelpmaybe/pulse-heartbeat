@@ -58,7 +58,7 @@ jobs:
           test -f README.md && cp README.md _site/ || true
           test -f LICENSE && cp LICENSE _site/ || true
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v3
         with:
