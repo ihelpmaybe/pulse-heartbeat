@@ -1,52 +1,61 @@
-# Pulse Heartbeat
+# Pulse Heartbeats
 
-Multi-RPC uptime board for PulseChain.
+One suite with four doors:
 
-When someone says “PulseChain is down,” this checks whether the **chain** is answering vs a **public gateway** flake.
+| Door | Job |
+|---|---|
+| **Pulse** | Is PulseChain down — or just a public RPC? |
+| **ETH** | Is Ethereum down — or just a public RPC? |
+| **Bridge** | Are OmniBridge contracts answering — or just RPC / site flake? |
+| **Viz** | Bridge corridor + validator theater |
 
-Zero dependencies. Node 18+.
+Uptime board: zero npm runtime deps. Viz: Vite + React + viem → `public/viz/`. MIT.
+
+## Live
+
+- Suite: https://ihelpmaybe.github.io/pulse-heartbeat/
+- Deep links: `#pulse` · `#eth` · `#bridge` · [`viz/`](https://ihelpmaybe.github.io/pulse-heartbeat/viz/)
+- Older repos redirect here (`pulse-eth-heartbeat`, `pulse-bridge-heartbeat`, `pls-eth-viz`)
 
 ## Verdicts
 
 | Signal | Meaning |
 |---|---|
-| **UP** | ≥ half of probed RPCs return chain 369 + a block |
-| **DEGRADED** | Chain answering, but most public gateways flaky |
-| **DOWN** | No reachable RPC — or head stuck across reachable RPCs for ~3 minutes |
+| **UP** | Lane healthy |
+| **DEGRADED** | Partial — often gateway flake |
+| **DOWN** | No usable probe path |
 
-Chain uptime % counts **UP + DEGRADED** as alive. Explorer checks are a **side signal** only — they never mark the chain down by themselves.
-
-## Live
-
-- GitHub Pages: https://ihelpmaybe.github.io/pulse-heartbeat/
-- Hub tile: https://ihelpmaybe.github.io/
+Uptime % counts **UP + DEGRADED** as alive. Explorer / website checks are side signals only. Not financial advice.
 
 ## Run locally
 
 ```bash
-npm start
-# → http://127.0.0.1:8787/
+npm run check          # sync · assert · tests · viz typecheck
+npm run build:viz      # optional if viz sources changed
+npm start              # http://127.0.0.1:8787/
 ```
 
-One-shot probe (writes `data/latest.json` + appends history):
+Probes:
 
 ```bash
-npm run probe
+npm run probe          # all lanes
+npm run probe:eth
 ```
-
-Windows helper: `serve.ps1`
 
 ## Configure
 
-- `config.json` — RPC + explorer endpoints, intervals, stale-head threshold
-- `projects.json` — optional Projects menu (copy from `projects.example.json`)
+- `config.json` → `lanes.pulse` · `lanes.eth` · `lanes.bridge`
+- Disk history: `data/pulse` · `data/eth` · `data/bridge`
+- Viz RPC / beacon: `viz/.env` (see `viz/.env.example`)
 
-## Keep history
+## Docs
 
-Leave `npm start` running, or schedule `npm run probe` every minute. Samples land in `data/history.jsonl` (gitignored).
+- [Architecture](docs/ARCHITECTURE.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
 
 ## Not this
 
-- Not Uptime Kuma (fine later for SMS/Slack packs)
+- Not Uptime Kuma / SMS paging
 - Not a Twitter bot
-- Not “your node” — these are **public** gateways
+- Not “your node” — public gateways and contract reads

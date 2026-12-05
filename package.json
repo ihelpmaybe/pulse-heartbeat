@@ -1,14 +1,24 @@
 {
   "name": "pulse-heartbeat",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "PulseChain uptime board — multi-RPC probe + status page",
+  "license": "MIT",
+  "description": "Pulse · ETH · OmniBridge uptime suite + viz lane",
   "type": "module",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "probe": "node probe.mjs",
+    "probe:pulse": "node probe.mjs pulse",
+    "probe:eth": "node probe.mjs eth",
+    "probe:bridge": "node probe.mjs bridge",
+    "sync:public": "node scripts/sync-public.mjs",
+    "assert:omnibridge": "node scripts/assert-omnibridge.mjs",
+    "test": "node --test test/**/*.test.mjs",
+    "typecheck:viz": "npm --prefix viz run typecheck",
+    "build:viz": "npm --prefix viz ci && npm --prefix viz run build",
+    "check": "npm run sync:public && npm run assert:omnibridge && npm test && npm run typecheck:viz",
     "start": "node server.mjs",
     "serve": "node server.mjs"
   }

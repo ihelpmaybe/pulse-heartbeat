@@ -5,6 +5,22 @@ data/*
 # Local machine project menu (ship projects.example.json)
 projects.json
 
+# Lane probe history
+data/pulse/*
+!data/pulse/.gitignore
+data/eth/*
+!data/eth/.gitignore
+data/bridge/*
+!data/bridge/.gitignore
+
+# Viz build deps (source in viz/; built assets in public/viz/)
+viz/node_modules/
+viz/dist/
+viz/.vite/
+viz/.env
+viz/.env.*
+!viz/.env.example
+
 # Node / OS
 node_modules/
 .DS_Store

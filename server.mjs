@@ -3,7 +3,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfig, runProbe } from "./lib/probe-core.mjs";
+import { LANE_IDS, laneDataDir, loadAllLanes, loadLane, normalizeLane } from "./lib/lanes.mjs";
 import {
   appendSample,
   computeSummary,
@@ -11,18 +11,24 @@ import {
   readLatest,
   readSamples,
 } from "./lib/history.mjs";
+import { loadProjectsMenu } from "./lib/projects-menu.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = __dirname;
 const publicDir = path.join(root, "public");
-const dataDir = path.join(root, "data");
+const dataRoot = path.join(root, "data");
 const PORT = Number(process.env.PORT || 8787);
 
 const rawConfig = JSON.parse(fs.readFileSync(path.join(root, "config.json"), "utf8"));
-const config = loadConfig(rawConfig);
 const intervalMs = rawConfig.probeIntervalMs ?? 60_000;
+const historyMax = rawConfig.historyMaxSamples ?? 50_000;
 const projectsCfgPath = path.join(root, "projects.json");
 const projectsExamplePath = path.join(root, "projects.example.json");
+
+const lanes = loadAllLanes(rawConfig);
+for (const lane of lanes) {
+  ensureDataDir(laneDataDir(dataRoot, lane.id));
+}
 
 function readProjectsCfg() {
   for (const p of [projectsCfgPath, projectsExamplePath]) {
@@ -35,92 +41,39 @@ function readProjectsCfg() {
   return {};
 }
 
-function loadProjectsMenu() {
-  const cfg = {
-    deskBase: "http://127.0.0.1:8765",
-    deskProjectsPath: "../tts/out/projects.json",
-    currentId: "pulse-heartbeat",
-    extras: [],
-    ...readProjectsCfg(),
-  };
+/** @type {Record<string, { probing: boolean, lastError: string|null, inFlight: Promise<object|null>|null }>} */
+const state = Object.fromEntries(
+  LANE_IDS.map((id) => [id, { probing: false, lastError: null, inFlight: null }])
+);
 
-  const items = [];
-  const seen = new Set();
-
-  for (const ex of cfg.extras || []) {
-    if (!ex?.name || !ex?.href) continue;
-    const id = ex.id || ex.href;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    items.push({
-      id,
-      name: ex.name,
-      href: ex.href,
-      note: ex.note || null,
-      source: "local",
-      current: id === cfg.currentId,
-    });
-  }
-
-  const deskPath = path.resolve(root, cfg.deskProjectsPath || "../tts/out/projects.json");
-  try {
-    if (fs.existsSync(deskPath)) {
-      const desk = JSON.parse(fs.readFileSync(deskPath, "utf8"));
-      const deskBase = (cfg.deskBase || "http://127.0.0.1:8765").replace(/\/$/, "");
-      for (const p of desk.projects || []) {
-        if (!p?.name || p.status === "parked") continue;
-        if (!p.url) continue;
-        const href = String(p.url).startsWith("http")
-          ? p.url
-          : `${deskBase}${p.url.startsWith("/") ? p.url : `/${p.url}`}`;
-        const id = `desk:${p.name}`;
-        if (seen.has(id) || seen.has(href)) continue;
-        seen.add(id);
-        seen.add(href);
-        items.push({
-          id,
-          name: p.name,
-          href,
-          note: "desk",
-          source: "desk",
-          current: false,
-        });
-      }
-    }
-  } catch (err) {
-    console.error("[projects]", err?.message || err);
-  }
-
-  return { ok: true, items, deskBase: cfg.deskBase };
-}
-
-ensureDataDir(dataDir);
-
-let probing = false;
-let lastError = null;
-/** @type {Promise<object|null> | null} */
-let inFlight = null;
-
-async function tick(_force = false) {
-  if (inFlight) return inFlight;
-  probing = true;
-  inFlight = (async () => {
+async function tickLane(laneId, _force = false) {
+  const id = normalizeLane(laneId);
+  const st = state[id];
+  if (st.inFlight) return st.inFlight;
+  st.probing = true;
+  st.inFlight = (async () => {
     try {
-      const previous = readLatest(dataDir);
-      const sample = await runProbe(config, previous);
-      appendSample(dataDir, sample, rawConfig.historyMaxSamples ?? 50_000);
-      lastError = null;
+      const lane = loadLane(rawConfig, id);
+      const dir = laneDataDir(dataRoot, id);
+      const previous = readLatest(dir);
+      const sample = await lane.runProbe(lane.config, previous);
+      appendSample(dir, sample, historyMax);
+      st.lastError = null;
       return sample;
     } catch (err) {
-      lastError = String(err?.message || err);
-      console.error("[probe]", lastError);
+      st.lastError = String(err?.message || err);
+      console.error(`[probe:${id}]`, st.lastError);
       return null;
     } finally {
-      probing = false;
-      inFlight = null;
+      st.probing = false;
+      st.inFlight = null;
     }
   })();
-  return inFlight;
+  return st.inFlight;
+}
+
+async function tickAll() {
+  await Promise.all(LANE_IDS.map((id) => tickLane(id, false)));
 }
 
 const MIME = {
@@ -155,45 +108,81 @@ function sendFile(res, filePath) {
   });
 }
 
+function livePayload(laneId) {
+  const id = normalizeLane(laneId);
+  const dir = laneDataDir(dataRoot, id);
+  const st = state[id];
+  return {
+    ok: true,
+    lane: id,
+    lanes: LANE_IDS,
+    probing: st.probing,
+    lastError: st.lastError,
+    intervalMs,
+    sample: readLatest(dir),
+    summary: computeSummary(dir),
+  };
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const p = url.pathname;
+  const lane = normalizeLane(url.searchParams.get("lane"));
 
   if (p === "/api/live") {
     const force = url.searchParams.get("force") === "1";
-    let latest = readLatest(dataDir);
+    const dir = laneDataDir(dataRoot, lane);
+    let latest = readLatest(dir);
     const age = latest?.checkedAt ? Date.now() - Date.parse(latest.checkedAt) : Infinity;
     if (force || !latest || age > intervalMs) {
-      await tick(true);
-      latest = readLatest(dataDir);
+      await tickLane(lane, true);
+      latest = readLatest(dir);
     }
-    return sendJson(res, 200, {
-      ok: true,
-      probing,
-      lastError,
-      intervalMs,
-      sample: latest,
-      summary: computeSummary(dataDir),
-    });
+    return sendJson(res, 200, livePayload(lane));
   }
 
   if (p === "/api/history") {
     const hours = Number(url.searchParams.get("hours") || 24);
     const sinceMs = Date.now() - hours * 3_600_000;
+    const dir = laneDataDir(dataRoot, lane);
     return sendJson(res, 200, {
       ok: true,
-      samples: readSamples(dataDir, { sinceMs, limit: 5000 }),
-      summary: computeSummary(dataDir),
+      lane,
+      samples: readSamples(dir, { sinceMs, limit: 5000 }),
+      summary: computeSummary(dir),
     });
   }
 
   if (p === "/api/probe" && req.method === "POST") {
-    const sample = await tick(true);
-    return sendJson(res, 200, { ok: !!sample, sample, summary: computeSummary(dataDir) });
+    const sample = await tickLane(lane, true);
+    const dir = laneDataDir(dataRoot, lane);
+    return sendJson(res, 200, {
+      ok: !!sample,
+      lane,
+      sample,
+      summary: computeSummary(dir),
+    });
+  }
+
+  if (p === "/api/lanes") {
+    return sendJson(res, 200, {
+      ok: true,
+      lanes: LANE_IDS.map((id) => {
+        const dir = laneDataDir(dataRoot, id);
+        const sample = readLatest(dir);
+        return {
+          id,
+          verdict: sample?.verdict ?? null,
+          checkedAt: sample?.checkedAt ?? null,
+          probing: state[id].probing,
+          lastError: state[id].lastError,
+        };
+      }),
+    });
   }
 
   if (p === "/api/projects") {
-    return sendJson(res, 200, loadProjectsMenu());
+    return sendJson(res, 200, loadProjectsMenu(root, readProjectsCfg));
   }
 
   let filePath = path.join(publicDir, p === "/" ? "index.html" : p);
@@ -207,12 +196,12 @@ const server = http.createServer(async (req, res) => {
   sendFile(res, filePath);
 });
 
-await tick(true);
+await tickAll();
 setInterval(() => {
-  tick(false).catch(() => {});
+  tickAll().catch(() => {});
 }, intervalMs);
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`Pulse Heartbeat → http://127.0.0.1:${PORT}/`);
-  console.log(`Probing every ${Math.round(intervalMs / 1000)}s · data → ${dataDir}`);
+  console.log(`Pulse Heartbeats → http://127.0.0.1:${PORT}/`);
+  console.log(`Lanes: ${LANE_IDS.join(" · ")} · every ${Math.round(intervalMs / 1000)}s · data → ${dataRoot}`);
 });

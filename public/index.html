@@ -2,13 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pulse Heartbeat — PulseChain uptime</title>
-  <meta name="description" content="Live multi-RPC PulseChain heartbeat. Separates chain uptime from flaky public gateways." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pulse Heartbeats — Pulse · ETH · Bridge · Viz</title>
+  <meta name="description" content="Live uptime suite for PulseChain, Ethereum, and OmniBridge, plus bridge/validator theater. Separates chain health from flaky public RPCs." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://ihelpmaybe.github.io/pulse-heartbeat/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ihelpmaybe" />
+  <meta property="og:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
+  <meta property="og:description" content="Live uptime suite. Is it down — or just a bad RPC?" />
+  <meta property="og:url" content="https://ihelpmaybe.github.io/pulse-heartbeat/" />
+  <meta property="og:image" content="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
+  <meta name="twitter:description" content="Live uptime suite. Is it down — or just a bad RPC?" />
+  <meta name="twitter:image" content="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" />
+  <link rel="icon" href="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" type="image/svg+xml" />
+  <style>html,body{background:#000;color:#e8e4dc;margin:0}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles-chrome.css?v=14" />
 </head>
 <body>
   <div class="projects-wrap projects-fixed">
@@ -24,62 +39,94 @@
   <div class="shell">
     <header class="top">
       <div>
-        <h1 class="brand">Pulse <span>Heartbeat</span></h1>
-        <p class="sub">Is the chain down — or just someone’s RPC?</p>
+        <h1 class="brand">Pulse <span>Heartbeats</span></h1>
+        <p class="sub" id="laneSub">Is it down — or just someone’s RPC?</p>
       </div>
       <div class="meta" id="meta">Loading…</div>
     </header>
 
-    <section class="hero">
-      <div class="verdict-card" id="verdictCard" data-verdict="UP">
-        <div>
-          <div class="verdict-label"><span class="beat" aria-hidden="true"></span> Chain verdict</div>
-          <p class="verdict-big" id="verdictBig">…</p>
-          <p class="verdict-detail" id="verdictDetail">Probing public RPCs…</p>
-        </div>
-      </div>
-      <div class="share-box">
-        <h2>Reply when someone says “Pulse is down”</h2>
-        <div class="share-text" id="shareText">—</div>
-        <div class="actions">
-          <button type="button" class="primary" id="btnCopy">Copy share line</button>
-          <button type="button" id="btnProbe">Check now</button>
-        </div>
-      </div>
+    <section class="suite-strip" id="suiteStrip" aria-label="All lane verdicts">
+      <button type="button" class="suite-card" data-lane="pulse" data-verdict="">
+        <span class="suite-name">Pulse</span>
+        <span class="suite-verdict" data-role="verdict">…</span>
+        <span class="suite-hint">chain 369</span>
+      </button>
+      <button type="button" class="suite-card" data-lane="eth" data-verdict="">
+        <span class="suite-name">ETH</span>
+        <span class="suite-verdict" data-role="verdict">…</span>
+        <span class="suite-hint">chain 1</span>
+      </button>
+      <button type="button" class="suite-card" data-lane="bridge" data-verdict="">
+        <span class="suite-name">Bridge</span>
+        <span class="suite-verdict" data-role="verdict">…</span>
+        <span class="suite-hint">OmniBridge</span>
+      </button>
     </section>
 
-    <section class="stats" id="stats"></section>
+    <nav class="lane-tabs" id="laneTabs" role="tablist" aria-label="Heartbeat lane">
+      <button type="button" role="tab" class="lane-tab" data-lane="pulse" aria-selected="true" aria-controls="lanePanel" id="tab-pulse" tabindex="0">Pulse</button>
+      <button type="button" role="tab" class="lane-tab" data-lane="eth" aria-selected="false" aria-controls="lanePanel" id="tab-eth" tabindex="-1">ETH</button>
+      <button type="button" role="tab" class="lane-tab" data-lane="bridge" aria-selected="false" aria-controls="lanePanel" id="tab-bridge" tabindex="-1">Bridge</button>
+      <a class="lane-tab lane-tab-link" href="viz/" id="tab-viz">Viz</a>
+    </nav>
 
-    <div class="section-head">
-      <h2>Recent checks</h2>
-      <p>Green = chain reachable · red = all probed gateways failed</p>
+    <div id="lanePanel" role="tabpanel" aria-labelledby="tab-pulse">
+      <section class="hero">
+        <div class="verdict-card" id="verdictCard" data-verdict="UP">
+          <div>
+            <div class="verdict-label"><span class="beat" aria-hidden="true"></span> <span id="verdictLabel">Chain verdict</span></div>
+            <p class="verdict-big" id="verdictBig">…</p>
+            <p class="verdict-detail" id="verdictDetail">Probing…</p>
+          </div>
+        </div>
+        <div class="share-box">
+          <h2 id="sharePrompt">Reply when someone says “Pulse is down”</h2>
+          <div class="share-text" id="shareText">—</div>
+          <div class="actions">
+            <button type="button" class="primary" id="btnCopy">Copy share line</button>
+            <button type="button" id="btnCopyPage">Copy page link</button>
+            <button type="button" id="btnProbe">Check now</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" id="stats"></section>
+
+      <div class="section-head">
+        <h2>Recent checks</h2>
+        <p id="chartHint">Green = reachable · red = all probed gateways failed</p>
+      </div>
+      <div class="chart-wrap" id="chart"></div>
+
+      <div class="section-head lane-only-bridge" id="bridgeHead" hidden>
+        <h2>Bridge sides</h2>
+        <p id="bridgeSummary">—</p>
+      </div>
+      <div class="grid lane-only-bridge" id="bridgeGrid" hidden></div>
+
+      <div class="section-head">
+        <h2 id="rpcHead">Public RPCs</h2>
+        <p id="rpcSummary">—</p>
+      </div>
+      <div class="grid" id="rpcGrid"></div>
+
+      <div class="section-head">
+        <h2 id="sideHead">Explorers</h2>
+        <p id="sideHint">Side signal — explorer outage ≠ chain halt</p>
+      </div>
+      <div class="grid" id="explorerGrid"></div>
+
+      <p class="note" id="laneNote">
+        Uptime counts <strong>UP</strong> and <strong>DEGRADED</strong> as alive.
+        A single dead gateway is not “the network is down.” GitHub Pages probes from your
+        browser and keeps history in localStorage; <code>npm start</code> accumulates shared disk history.
+      </p>
     </div>
-    <div class="chart-wrap" id="chart"></div>
-
-    <div class="section-head">
-      <h2>Public RPCs</h2>
-      <p id="rpcSummary">—</p>
-    </div>
-    <div class="grid" id="rpcGrid"></div>
-
-    <div class="section-head">
-      <h2>Explorers</h2>
-      <p>Side signal — explorer outage ≠ chain halt</p>
-    </div>
-    <div class="grid" id="explorerGrid"></div>
-
-    <p class="note">
-      Chain uptime counts <strong>UP</strong> and <strong>DEGRADED</strong> as alive
-      (at least one public RPC answered chain&nbsp;369 with a block).
-      A single dead gateway is not “PulseChain down.” This GitHub Pages build probes
-      from your browser and keeps history in localStorage; <code>npm start</code> on a
-      machine accumulates shared disk history.
-    </p>
 
     <div id="ihmb-footer"></div>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=14"></script>
   <script src="https://ihelpmaybe.github.io/footer.js" defer></script>
 </body>
 </html>

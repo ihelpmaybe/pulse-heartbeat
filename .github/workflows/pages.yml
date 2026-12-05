@@ -23,15 +23,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: viz/package-lock.json
+
+      - name: Suite checks
+        run: |
+          node scripts/sync-public.mjs
+          node scripts/assert-omnibridge.mjs
+          node --test test/**/*.test.mjs
+
+      - name: Build viz lane
+        working-directory: viz
+        env:
+          VITE_BASE: /pulse-heartbeat/viz/
+        run: |
+          npm ci
+          npm run build
+
       - name: Assemble static site
         run: |
+          node scripts/sync-public.mjs
           mkdir _site
           cp -r public/* _site/
           cp config.json _site/config.json
-          cp lib/probe-core.mjs _site/probe-core.js
+          cp lib/probe-pulse.mjs _site/probe-pulse.js
+          cp lib/probe-eth.mjs _site/probe-eth.js
+          cp lib/probe-bridge.mjs _site/probe-bridge.js
+          cp lib/probe-pulse.mjs _site/probe-core.js
           cp public/projects-static.json _site/projects-static.json
           printf '' > _site/.nojekyll
           test -f README.md && cp README.md _site/ || true
+          test -f LICENSE && cp LICENSE _site/ || true
 
       - uses: actions/configure-pages@v5
 
