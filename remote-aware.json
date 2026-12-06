@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "pulse-heartbeat",
+  "name": "Pulse Heartbeats",
+  "visit_slug": "pulse-heartbeat",
+  "public": true,
+  "repo": "https://github.com/ihelpmaybe/pulse-heartbeat",
+  "faces": [
+    { "role": "hub", "url": "https://ihelpmaybe.github.io/pulse-heartbeat/" },
+    { "role": "viz", "url": "https://ihelpmaybe.github.io/pulse-heartbeat/viz/" },
+    { "role": "eth", "url": "https://ihelpmaybe.github.io/pulse-heartbeat/#eth" },
+    { "role": "bridge", "url": "https://ihelpmaybe.github.io/pulse-heartbeat/#bridge" }
+  ],
+  "health_url": null,
+  "dependabot": true,
+  "package_dirs": ["viz"],
+  "footer": true,
+  "analytics": true,
+  "sealed": false,
+  "notes": "GitHub Pages from product repo. Browser probes public RPCs + pinned beacons (rpc-beacon.pulsechain.com, lodestar-mainnet.chainsafe.io). Local npm start desk is loopback-only."
+}

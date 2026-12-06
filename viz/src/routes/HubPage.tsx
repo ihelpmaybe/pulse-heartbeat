@@ -13,8 +13,8 @@ export function HubPage() {
       <Link className="hub-card" to="/validators">
         <h2>Validators</h2>
         <p>
-          Active-set theater for Pulse (Ethereum next). Live when a beacon URL is pinned;
-          otherwise labeled mock.
+          Pulse and Ethereum consensus beacons are pinned. Live reachability + head slot;
+          owner clusters stay mock until an indexed explorer is wired.
         </p>
       </Link>
       <a className="hub-card hub-card-ext" href="../#bridge">

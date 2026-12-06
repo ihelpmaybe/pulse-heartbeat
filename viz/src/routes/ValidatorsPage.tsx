@@ -21,9 +21,15 @@ export function ValidatorsPage() {
         <ValidatorStage snap={snap} />
         {snap.source === "mock" ? (
           <p className="demo-banner" role="status">
-            Demo data — beacon not pinned. Counts are theater until a live beacon URL is set.
+            Demo data — public beacon unreachable from this browser. Counts are theater until
+            the pinned beacon answers.
           </p>
-        ) : null}
+        ) : (
+          <p className="muted" role="status" style={{ marginTop: "0.35rem", fontSize: "0.8rem" }}>
+            Beacon pinned and reachable. Active/owner counts need an indexed explorer — not
+            invented here.
+          </p>
+        )}
         <p className="muted" style={{ marginTop: "0.5rem", fontSize: "0.8rem" }}>
           {loading ? "Loading… " : ""}
           source: {snap.source}
