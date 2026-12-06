@@ -8,7 +8,7 @@ Folded into the **pulse-heartbeat** suite. OmniBridge corridor + validator theat
 |-------|-----|
 | `/` | Hub |
 | `/bridge` | Live OmniBridge transfers, validators, DefiLlama TVL, gas |
-| `/validators` | Pulse / ETH validator cluster (mock until beacon URL pinned) |
+| `/validators` | Pulse / ETH beacon reachability (pinned public beacons; owner clusters mock until indexer) |
 
 ## Stack
 

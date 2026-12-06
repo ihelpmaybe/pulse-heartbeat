@@ -4,18 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pulse Heartbeats — Pulse · ETH · Bridge · Viz</title>
-  <meta name="description" content="Live uptime suite for PulseChain, Ethereum, and OmniBridge, plus bridge/validator theater. Separates chain health from flaky public RPCs." />
+  <meta name="description" content="Live uptime suite for PulseChain, Ethereum, and OmniBridge, plus bridge/validator theater. Separates chain health from flaky public RPCs. Not financial advice." />
   <meta name="theme-color" content="#000000" />
+  <meta name="ihmb:advice" content="not-financial-advice" />
   <link rel="canonical" href="https://ihelpmaybe.github.io/pulse-heartbeat/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ihelpmaybe" />
   <meta property="og:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
-  <meta property="og:description" content="Live uptime suite. Is it down — or just a bad RPC?" />
+  <meta property="og:description" content="Live uptime suite. Is it down — or just a bad RPC? Not financial advice." />
   <meta property="og:url" content="https://ihelpmaybe.github.io/pulse-heartbeat/" />
   <meta property="og:image" content="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
-  <meta name="twitter:description" content="Live uptime suite. Is it down — or just a bad RPC?" />
+  <meta name="twitter:description" content="Live uptime suite. Is it down — or just a bad RPC? Not financial advice." />
   <meta name="twitter:image" content="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" />
   <link rel="icon" href="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" type="image/svg+xml" />
   <style>html,body{background:#000;color:#e8e4dc;margin:0}</style>
@@ -25,7 +26,7 @@
   <link rel="stylesheet" href="styles.css?v=14" />
   <link rel="stylesheet" href="styles-chrome.css?v=14" />
 </head>
-<body>
+<body data-ihmb-site="pulse-heartbeat">
   <div class="projects-wrap projects-fixed">
     <button type="button" class="projects-btn" id="btnProjects" aria-expanded="false" aria-haspopup="true">
       Projects
@@ -120,10 +121,11 @@
         Uptime counts <strong>UP</strong> and <strong>DEGRADED</strong> as alive.
         A single dead gateway is not “the network is down.” GitHub Pages probes from your
         browser and keeps history in localStorage; <code>npm start</code> accumulates shared disk history.
+        Not financial advice — public RPC / explorer / bridge signals only.
       </p>
     </div>
 
-    <div id="ihmb-footer"></div>
+    <div id="ihmb-footer" data-ihmb-site="pulse-heartbeat"></div>
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script type="module" src="app.js?v=14"></script>

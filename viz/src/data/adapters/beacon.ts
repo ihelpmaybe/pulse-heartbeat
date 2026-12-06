@@ -6,29 +6,46 @@
  * - ethstakersclub/ethstakersclub (MIT)
  * - kilnfi/eth-validator-watcher (MIT) — Prometheus watcher, not a viz face
  *
- * Pulse public beacon HTTP is uneven; until a stable endpoint is pinned,
- * return null and let the feed keep mock theater + live note.
+ * Default public beacon HTTP bases are pinned below (CORS-checked for
+ * ihelpmaybe.github.io). Override with VITE_*_BEACON_URL when needed.
+ * Active-set owner clusters still need an indexed explorer — until then
+ * live = beacon reachable + head slot, not fake owner theater.
  */
 import type { ChainValidatorSnapshot } from "../types";
 
-/** Optional override, e.g. a Lighthouse/Prysm HTTP base. */
-const PULSE_BEACON = import.meta.env.VITE_PLS_BEACON_URL?.replace(/\/$/, "");
-const ETH_BEACON = import.meta.env.VITE_ETH_BEACON_URL?.replace(/\/$/, "");
+/** Public Pulse consensus HTTP (Lighthouse-Pulse). CORS allows Pages origin. */
+export const DEFAULT_PLS_BEACON = "https://rpc-beacon.pulsechain.com";
+/** Public Ethereum consensus HTTP (Lodestar). CORS *. */
+export const DEFAULT_ETH_BEACON = "https://lodestar-mainnet.chainsafe.io";
 
-async function fetchBeaconHeadCount(
-  base: string,
-): Promise<Partial<ChainValidatorSnapshot> | null> {
+const PULSE_BEACON = (
+  import.meta.env.VITE_PLS_BEACON_URL || DEFAULT_PLS_BEACON
+).replace(/\/$/, "");
+const ETH_BEACON = (
+  import.meta.env.VITE_ETH_BEACON_URL || DEFAULT_ETH_BEACON
+).replace(/\/$/, "");
+
+type BeaconReach = {
+  headSlot: string | null;
+  note: string;
+};
+
+async function fetchBeaconReach(base: string): Promise<BeaconReach | null> {
   try {
-    // Standard beacon API: /eth/v1/beacon/states/head/validators?status=active_ongoing
-    // Many public nodes refuse huge payloads — try only count via syncing / finality first.
     const res = await fetch(`${base}/eth/v1/node/syncing`, {
       signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return null;
-    // Presence = node is reachable; full validator set needs indexed explorer.
+    const body = (await res.json()) as {
+      data?: { head_slot?: string; is_syncing?: boolean };
+    };
+    const headSlot = body?.data?.head_slot ?? null;
+    const syncing = body?.data?.is_syncing === true;
+    const slotBit = headSlot != null ? ` · head slot ${headSlot}` : "";
+    const syncBit = syncing ? " · still syncing" : "";
     return {
-      note: `Beacon node reachable at ${base} — wire indexed explorer for active-set counts`,
-      source: "live",
+      headSlot,
+      note: `Beacon live at ${base}${slotBit}${syncBit} — owner clusters need an indexed explorer`,
     };
   } catch {
     return null;
@@ -37,8 +54,8 @@ async function fetchBeaconHeadCount(
 
 export async function fetchPulseValidatorSnapshot(): Promise<ChainValidatorSnapshot | null> {
   if (!PULSE_BEACON) return null;
-  const partial = await fetchBeaconHeadCount(PULSE_BEACON);
-  if (!partial) return null;
+  const reach = await fetchBeaconReach(PULSE_BEACON);
+  if (!reach) return null;
   return {
     chain: "pls",
     active: null,
@@ -46,14 +63,14 @@ export async function fetchPulseValidatorSnapshot(): Promise<ChainValidatorSnaps
     clusters: [],
     participationPct: null,
     source: "live",
-    note: partial.note,
+    note: reach.note,
   };
 }
 
 export async function fetchEthValidatorSnapshot(): Promise<ChainValidatorSnapshot | null> {
   if (!ETH_BEACON) return null;
-  const partial = await fetchBeaconHeadCount(ETH_BEACON);
-  if (!partial) return null;
+  const reach = await fetchBeaconReach(ETH_BEACON);
+  if (!reach) return null;
   return {
     chain: "eth",
     active: null,
@@ -61,6 +78,6 @@ export async function fetchEthValidatorSnapshot(): Promise<ChainValidatorSnapsho
     clusters: [],
     participationPct: null,
     source: "live",
-    note: partial.note,
+    note: reach.note,
   };
 }
