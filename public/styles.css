@@ -356,9 +356,10 @@ button:disabled {
 }
 
 .ep[data-ok="0"] .ep-status {
-  color: var(--down);
-  border-color: rgba(226, 75, 75, 0.4);
-  background: var(--down-dim);
+  color: #ffb4b4;
+  border-color: rgba(226, 75, 75, 0.55);
+  background: rgba(226, 75, 75, 0.12);
+  font-weight: 600;
 }
 
 .ep[data-sync="1"] .ep-status {
