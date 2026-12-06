@@ -171,7 +171,7 @@ export function renderChart(samples) {
     const text = svgEl("text", {
       x: "2",
       y: "14",
-      fill: "#5e5a54",
+      fill: "#8f8a82",
       "font-size": "4",
       "font-family": "monospace",
     });

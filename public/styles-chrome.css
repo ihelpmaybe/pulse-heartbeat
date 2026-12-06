@@ -176,10 +176,18 @@
 
 .lane-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 3fr 1fr;
   gap: 0.45rem;
   margin: 0 0 1.15rem;
   max-width: 36rem;
+  align-items: stretch;
+}
+
+.lane-tablist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  min-width: 0;
 }
 
 .lane-tab-link {
@@ -259,7 +267,11 @@
 
   .lane-tabs {
     max-width: none;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+  }
+
+  .lane-tablist {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .suite-strip {

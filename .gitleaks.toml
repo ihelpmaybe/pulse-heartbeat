@@ -1,0 +1,11 @@
+# Gitleaks — public contract addresses are not secrets
+title = "pulse-heartbeat"
+[[allowlists]]
+description = "On-chain contract addresses in config"
+regexes = [
+  '''(?i)0x[a-f0-9]{40}'''
+]
+paths = [
+  '''config\.json$''',
+  '''public/config\.json$'''
+]

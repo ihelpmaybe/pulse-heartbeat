@@ -4,7 +4,7 @@
   --panel: #121218;
   --ink: #f2efe8;
   --muted: #9a958c;
-  --faint: #5e5a54;
+  --faint: #8f8a82;
   --line: #2a2a32;
   --up: #3ecf8e;
   --up-dim: rgba(62, 207, 142, 0.14);
@@ -313,7 +313,7 @@ button:disabled {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 0.65rem;
 }
 
