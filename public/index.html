@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -13,18 +13,32 @@
   <meta property="og:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
   <meta property="og:description" content="Live uptime suite. Is it down — or just a bad RPC? Not financial advice." />
   <meta property="og:url" content="https://ihelpmaybe.github.io/pulse-heartbeat/" />
-  <meta property="og:image" content="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://ihelpmaybe.github.io/pulse-heartbeat/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
   <meta name="twitter:description" content="Live uptime suite. Is it down — or just a bad RPC? Not financial advice." />
-  <meta name="twitter:image" content="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" />
+  <meta name="twitter:image" content="https://ihelpmaybe.github.io/pulse-heartbeat/og.png" />
   <link rel="icon" href="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" type="image/svg+xml" />
   <style>html,body{background:#000;color:#e8e4dc;margin:0}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
-  <link rel="stylesheet" href="styles-chrome.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles-chrome.css?v=15" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Pulse Heartbeats",
+    "url": "https://ihelpmaybe.github.io/pulse-heartbeat/",
+    "description": "Live uptime suite for PulseChain, Ethereum, and OmniBridge. Separates chain health from flaky public RPCs. Not financial advice.",
+    "applicationCategory": "UtilitiesApplication",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "image": "https://ihelpmaybe.github.io/pulse-heartbeat/og.png"
+  }
+  </script>
 </head>
 <body data-ihmb-site="pulse-heartbeat">
   <div class="projects-wrap projects-fixed">
@@ -64,12 +78,14 @@
       </button>
     </section>
 
-    <nav class="lane-tabs" id="laneTabs" role="tablist" aria-label="Heartbeat lane">
-      <button type="button" role="tab" class="lane-tab" data-lane="pulse" aria-selected="true" aria-controls="lanePanel" id="tab-pulse" tabindex="0">Pulse</button>
-      <button type="button" role="tab" class="lane-tab" data-lane="eth" aria-selected="false" aria-controls="lanePanel" id="tab-eth" tabindex="-1">ETH</button>
-      <button type="button" role="tab" class="lane-tab" data-lane="bridge" aria-selected="false" aria-controls="lanePanel" id="tab-bridge" tabindex="-1">Bridge</button>
+    <div class="lane-tabs" id="laneTabs">
+      <div class="lane-tablist" role="tablist" aria-label="Heartbeat lane">
+        <button type="button" role="tab" class="lane-tab" data-lane="pulse" aria-selected="true" aria-controls="lanePanel" id="tab-pulse" tabindex="0">Pulse</button>
+        <button type="button" role="tab" class="lane-tab" data-lane="eth" aria-selected="false" aria-controls="lanePanel" id="tab-eth" tabindex="-1">ETH</button>
+        <button type="button" role="tab" class="lane-tab" data-lane="bridge" aria-selected="false" aria-controls="lanePanel" id="tab-bridge" tabindex="-1">Bridge</button>
+      </div>
       <a class="lane-tab lane-tab-link" href="viz/" id="tab-viz">Viz</a>
-    </nav>
+    </div>
 
     <div id="lanePanel" role="tabpanel" aria-labelledby="tab-pulse">
       <section class="hero">
@@ -132,3 +148,4 @@
   <script src="https://ihelpmaybe.github.io/footer.js" defer></script>
 </body>
 </html>
+

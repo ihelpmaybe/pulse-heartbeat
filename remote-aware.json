@@ -24,7 +24,7 @@
     }
   ],
   "health_url": null,
-  "dependabot": false,
+  "dependabot": true,
   "package_dirs": [
     "viz"
   ],
