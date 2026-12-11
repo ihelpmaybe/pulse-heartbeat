@@ -40,8 +40,25 @@
     "image": "https://ihelpmaybe.github.io/pulse-heartbeat/og.png"
   }
   </script>
+  <link rel="stylesheet" href="https://ihelpmaybe.github.io/kit/guide-bars.css?v=2" />
 </head>
 <body data-ihmb-site="pulse-heartbeat">
+  <header class="board-chrome" id="lt-guide-bars" aria-label="Live prices and news">
+    <div class="ticker" id="lt-live-bar" hidden>
+      <div class="ticker-track" id="lt-live-track"></div>
+    </div>
+    <div class="price-ticker">
+      <div class="price-crawl" aria-label="PulseChain prices">
+        <div class="ticker-track" id="lt-price-track"></div>
+      </div>
+    </div>
+    <div class="news-ticker" id="lt-news-ticker">
+      <div class="news-crawl" aria-label="News">
+        <div class="ticker-track" id="lt-news-track" aria-live="polite"></div>
+      </div>
+    </div>
+  </header>
+
   <div class="projects-wrap projects-fixed">
     <button type="button" class="projects-btn" id="btnProjects" aria-expanded="false" aria-haspopup="true">
       More tools
@@ -149,6 +166,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script type="module" src="app.js?v=14"></script>
   <script src="https://ihelpmaybe.github.io/footer.js?v=14" defer></script>
+  <script src="https://ihelpmaybe.github.io/kit/guide-bars.js?v=2" defer></script>
 </body>
 </html>
 
