@@ -20,11 +20,16 @@ export default defineConfig({
     outDir: "../public/viz",
     emptyOutDir: true,
     sourcemap: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          react: ["react", "react-dom", "react-router-dom"],
-          viem: ["viem"],
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /node_modules[\\/](react|react-dom|react-router-dom)[\\/]/,
+            },
+            { name: "viem", test: /node_modules[\\/]viem[\\/]/ },
+          ],
         },
       },
     },

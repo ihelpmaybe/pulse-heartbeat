@@ -4,7 +4,7 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const require = createRequire(
-  "c:/Users/user/Desktop/windows-clone/pulse-hex-daily/_vp-run/package.json",
+  fileURLToPath(new URL("../pulse-hex-daily/_vp-run/package.json", import.meta.url)),
 );
 const { chromium } = require("playwright");
 
