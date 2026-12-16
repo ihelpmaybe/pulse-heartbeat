@@ -15,7 +15,13 @@ Uptime board: zero npm runtime deps. Viz: Vite + React + viem → `public/viz/`.
 
 - Suite: https://ihelpmaybe.github.io/pulse-heartbeat/
 - Deep links: `#pulse` · `#eth` · `#bridge` · [`viz/`](https://ihelpmaybe.github.io/pulse-heartbeat/viz/)
-- Older repos redirect here (`pulse-eth-heartbeat`, `pulse-bridge-heartbeat`, `pls-eth-viz`)
+- Older paths redirect here (`pulse-eth-heartbeat`, `pulse-bridge-heartbeat`, `pls-eth-viz`)
+
+## Redirect shells
+
+`pulse-bridge-heartbeat` and `pulse-eth-heartbeat` were redirect-only shells.
+Bridge and ETH probe lanes live in this suite (`#bridge` · `#eth`).
+Old Pages URLs are preserved as redirects on the hub site.
 
 ## Verdicts
 
@@ -59,3 +65,4 @@ npm run probe:eth
 - Not Uptime Kuma / SMS paging
 - Not a Twitter bot
 - Not “your node” — public gateways and contract reads
+
