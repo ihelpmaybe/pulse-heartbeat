@@ -65,7 +65,12 @@ test("browser probes skip dead or CORS-blocked HTML targets", () => {
     ...(raw.lanes.eth.explorers || []).map((e) => e.url),
   ].join(" ");
   assert.equal(pulseUrls.includes("rpc.pulsechainstats.com"), false);
+  assert.equal(pulseUrls.includes("rpc.lite.projectpi.xyz"), false);
   assert.equal(pulseUrls.includes("https://scan.pulsechain.com/"), false);
+  assert.equal(
+    (raw.lanes.bridge.pls.endpoints || []).some((e) => String(e.url).includes("projectpi.xyz")),
+    false
+  );
   assert.equal(ethUrls.includes("https://etherscan.io/"), false);
   assert.equal(ethUrls.includes("https://beaconcha.in/"), false);
   assert.equal(ethUrls.includes("eth.llamarpc.com"), false);

@@ -19,12 +19,6 @@
           "name": "PublicNode",
           "url": "https://pulsechain.publicnode.com",
           "kind": "rpc"
-        },
-        {
-          "id": "lite-pi",
-          "name": "Project Pi lite",
-          "url": "https://rpc.lite.projectpi.xyz",
-          "kind": "rpc"
         }
       ],
       "explorers": [
@@ -121,12 +115,6 @@
             "id": "pls-publicnode",
             "name": "PLS PublicNode",
             "url": "https://pulsechain.publicnode.com",
-            "kind": "rpc"
-          },
-          {
-            "id": "pls-lite",
-            "name": "Project Pi lite",
-            "url": "https://rpc.lite.projectpi.xyz",
             "kind": "rpc"
           }
         ],
