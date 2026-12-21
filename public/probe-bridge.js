@@ -28,6 +28,15 @@ export function loadConfig(raw) {
   };
 }
 
+function describeFetchError(err) {
+  if (err?.name === "AbortError") return "timeout";
+  const msg = String(err?.message || err);
+  if (msg === "Failed to fetch" || /networkerror/i.test(msg)) {
+    return "no response from this browser";
+  }
+  return msg;
+}
+
 async function rpcCall(url, method, params, timeoutMs) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -52,7 +61,7 @@ async function rpcCall(url, method, params, timeoutMs) {
     return {
       ok: false,
       latencyMs: Date.now() - started,
-      error: err?.name === "AbortError" ? "timeout" : String(err?.message || err),
+      error: describeFetchError(err),
     };
   } finally {
     clearTimeout(t);
@@ -306,7 +315,7 @@ async function probeSideHttp(side, timeoutMs) {
       kind: "side",
       healthy: false,
       status: "unreachable",
-      error: err?.name === "AbortError" ? "timeout" : String(err?.message || err),
+      error: describeFetchError(err),
       latencyMs: Date.now() - started,
     };
   } finally {

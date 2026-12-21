@@ -1,4 +1,4 @@
-import { LANE_IDS, LANE_META, normalizeLane } from "./lane-meta.js";
+import { LANE_IDS, LANE_META, normalizeLane } from "./lane-meta.js?v=15";
 import { clearEl } from "./dom.js";
 import {
   appendLocalSample,
@@ -7,7 +7,7 @@ import {
   readLocalHistory,
 } from "./storage.js";
 import { createRenderGate, safeHref } from "./safe.js";
-import { applyLaneChrome, paintTabVerdict, renderPayload } from "./render.js";
+import { applyLaneChrome, paintTabVerdict, renderPayload } from "./render.js?v=17";
 
 const $ = (id) => document.getElementById(id);
 const INTERVAL_MS = 60_000;

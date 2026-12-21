@@ -4,29 +4,29 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Pulse Heartbeats — Pulse · ETH · Bridge · Viz</title>
-  <meta name="description" content="Live uptime suite for PulseChain, Ethereum, and OmniBridge, plus bridge/validator theater. Separates chain health from flaky public RPCs. Not financial advice." />
+  <meta name="description" content="Live up/down check for PulseChain, Ethereum, and OmniBridge. Separates chain health from flaky public RPCs. Not financial advice." />
   <meta name="theme-color" content="#000000" />
   <meta name="ihmb:advice" content="not-financial-advice" />
   <link rel="canonical" href="https://ihelpmaybe.github.io/pulse-heartbeat/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ihelpmaybe" />
   <meta property="og:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
-  <meta property="og:description" content="Live uptime suite. Is it down — or just a bad RPC? Not financial advice." />
+  <meta property="og:description" content="Live up/down check. Is it down — or just a bad RPC? Not financial advice." />
   <meta property="og:url" content="https://ihelpmaybe.github.io/pulse-heartbeat/" />
   <meta property="og:image" content="https://ihelpmaybe.github.io/pulse-heartbeat/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Pulse Heartbeats — Pulse · ETH · OmniBridge" />
-  <meta name="twitter:description" content="Live uptime suite. Is it down — or just a bad RPC? Not financial advice." />
+  <meta name="twitter:description" content="Live up/down check. Is it down — or just a bad RPC? Not financial advice." />
   <meta name="twitter:image" content="https://ihelpmaybe.github.io/pulse-heartbeat/og.png" />
   <link rel="icon" href="https://ihelpmaybe.github.io/hub-icons/pulse-heartbeat.svg" type="image/svg+xml" />
   <style>html,body{background:#000;color:#e8e4dc;margin:0}</style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
-  <link rel="stylesheet" href="styles-chrome.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles-chrome.css?v=17" />
   <link rel="stylesheet" href="https://ihelpmaybe.github.io/footer.css?v=14" />
   <script type="application/ld+json">
   {
@@ -34,7 +34,7 @@
     "@type": "WebApplication",
     "name": "Pulse Heartbeats",
     "url": "https://ihelpmaybe.github.io/pulse-heartbeat/",
-    "description": "Live uptime suite for PulseChain, Ethereum, and OmniBridge. Separates chain health from flaky public RPCs. Not financial advice.",
+    "description": "Live up/down check for PulseChain, Ethereum, and OmniBridge. Separates chain health from flaky public RPCs. Not financial advice.",
     "applicationCategory": "UtilitiesApplication",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "image": "https://ihelpmaybe.github.io/pulse-heartbeat/og.png"
@@ -126,14 +126,6 @@
         </div>
       </section>
 
-      <section class="stats" id="stats"></section>
-
-      <div class="section-head">
-        <h2>Recent checks</h2>
-        <p id="chartHint">Green = reachable · red = all probed gateways failed</p>
-      </div>
-      <div class="chart-wrap" id="chart"></div>
-
       <div class="section-head lane-only-bridge" id="bridgeHead" hidden>
         <h2>Bridge sides</h2>
         <p id="bridgeSummary">—</p>
@@ -146,17 +138,16 @@
       </div>
       <div class="grid" id="rpcGrid"></div>
 
-      <div class="section-head">
+      <div class="section-head" id="sideSection">
         <h2 id="sideHead">Explorers</h2>
         <p id="sideHint">Side signal — explorer outage ≠ chain halt</p>
       </div>
       <div class="grid" id="explorerGrid"></div>
 
       <p class="note" id="laneNote">
-        Uptime counts <strong>UP</strong> and <strong>DEGRADED</strong> as alive.
-        A single dead gateway is not “the network is down.” GitHub Pages probes from your
-        browser and keeps history in localStorage; <code>npm start</code> accumulates shared disk history.
-        Not financial advice — public RPC / explorer / bridge signals only.
+        <strong>UP</strong> means at least one public RPC answered with a current block.
+        A single dead gateway is not “the network is down.” This page checks from your
+        browser. Not financial advice — public RPC / explorer / bridge signals only.
       </p>
     </div>
 
@@ -164,7 +155,7 @@
     <div id="ihmb-footer" data-ihmb-site="pulse-heartbeat"></div>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script type="module" src="app.js?v=14"></script>
+  <script type="module" src="app.js?v=17"></script>
   <script src="https://ihelpmaybe.github.io/footer.js?v=14" defer></script>
   <script src="https://ihelpmaybe.github.io/kit/guide-bars.js?v=2" defer></script>
 </body>

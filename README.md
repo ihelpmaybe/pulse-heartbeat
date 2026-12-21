@@ -9,7 +9,7 @@ One suite with four doors:
 | **Bridge** | Are OmniBridge contracts answering — or just RPC / site flake? |
 | **Viz** | Bridge corridor + validator theater |
 
-Uptime board: zero npm runtime deps. Viz: Vite + React + viem → `public/viz/`. MIT.
+Up/down board: zero npm runtime deps. Viz: Vite + React + viem → `public/viz/`. MIT.
 
 ## Live
 
@@ -31,7 +31,7 @@ Old Pages URLs are preserved as redirects on the hub site.
 | **DEGRADED** | Partial — often gateway flake |
 | **DOWN** | No usable probe path |
 
-Uptime % counts **UP + DEGRADED** as alive. Explorer / website checks are side signals only. Not financial advice.
+**UP** and **DEGRADED** mean the lane is answering. Explorer checks are side signals only. Not financial advice.
 
 ## Run locally
 

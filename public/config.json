@@ -25,12 +25,6 @@
           "name": "Project Pi lite",
           "url": "https://rpc.lite.projectpi.xyz",
           "kind": "rpc"
-        },
-        {
-          "id": "pulsechainstats",
-          "name": "PulseChainStats",
-          "url": "https://rpc.pulsechainstats.com",
-          "kind": "rpc"
         }
       ],
       "explorers": [
@@ -39,12 +33,6 @@
           "name": "scan.pulsechain.com",
           "url": "https://api.scan.pulsechain.com/api?module=stats&action=ethsupply",
           "kind": "blockscout-stats"
-        },
-        {
-          "id": "scan-site",
-          "name": "scan site",
-          "url": "https://scan.pulsechain.com/",
-          "kind": "http"
         }
       ]
     },
@@ -61,36 +49,30 @@
           "kind": "rpc"
         },
         {
-          "id": "llama",
-          "name": "LlamaRPC",
-          "url": "https://eth.llamarpc.com",
-          "kind": "rpc"
-        },
-        {
           "id": "cloudflare",
           "name": "Cloudflare ETH",
           "url": "https://cloudflare-eth.com",
           "kind": "rpc"
         },
         {
-          "id": "ankr",
-          "name": "Ankr",
-          "url": "https://rpc.ankr.com/eth",
+          "id": "1rpc",
+          "name": "1RPC",
+          "url": "https://1rpc.io/eth",
+          "kind": "rpc"
+        },
+        {
+          "id": "drpc",
+          "name": "dRPC",
+          "url": "https://eth.drpc.org",
           "kind": "rpc"
         }
       ],
       "explorers": [
         {
-          "id": "etherscan",
-          "name": "etherscan.io",
-          "url": "https://etherscan.io/",
-          "kind": "http"
-        },
-        {
-          "id": "beaconcha",
-          "name": "beaconcha.in",
-          "url": "https://beaconcha.in/",
-          "kind": "http"
+          "id": "blockscout",
+          "name": "eth.blockscout.com",
+          "url": "https://eth.blockscout.com/api/v2/stats",
+          "kind": "json"
         }
       ]
     },
@@ -107,9 +89,9 @@
             "kind": "rpc"
           },
           {
-            "id": "eth-llama",
-            "name": "ETH LlamaRPC",
-            "url": "https://eth.llamarpc.com",
+            "id": "eth-1rpc",
+            "name": "ETH 1RPC",
+            "url": "https://1rpc.io/eth",
             "kind": "rpc"
           },
           {
@@ -155,14 +137,7 @@
           "validators": "0x0fd542ff87cd22db5402c92decb13d2bdfb995b7"
         }
       },
-      "sides": [
-        {
-          "id": "bridge-site",
-          "name": "bridge.pulsechain.com",
-          "url": "https://bridge.pulsechain.com/",
-          "kind": "http"
-        }
-      ]
+      "sides": []
     }
   }
 }

@@ -1,6 +1,6 @@
-import { clearEl, renderEpGrid, renderStatCards, setRichNote } from "./dom.js";
-import { fmtBlock, fmtPct, fmtTime } from "./fmt.js";
-import { LANE_META, normalizeLane } from "./lane-meta.js";
+import { clearEl, renderEpGrid, setRichNote } from "./dom.js?v=15";
+import { fmtBlock, fmtTime } from "./fmt.js";
+import { LANE_META, normalizeLane } from "./lane-meta.js?v=15";
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,7 +14,6 @@ export function applyLaneChrome(laneId) {
   $("laneSub").textContent = meta.sub;
   $("verdictLabel").textContent = meta.verdictLabel;
   $("sharePrompt").textContent = meta.sharePrompt;
-  $("chartHint").textContent = meta.chartHint;
   $("rpcHead").textContent = meta.rpcHead;
   $("sideHead").textContent = meta.sideHead;
   $("sideHint").textContent = meta.sideHint;
@@ -39,58 +38,6 @@ export function applyLaneChrome(laneId) {
     if (selected) card.setAttribute("aria-current", "true");
     else card.removeAttribute("aria-current");
   }
-}
-
-export function renderStats(sample, summary, showBridge) {
-  const s = sample || {};
-  const cu = summary?.chainUptime || {};
-  const gw = summary?.avgGatewayHealth || {};
-  const cards = showBridge
-    ? [
-        {
-          k: "ETH validators",
-          v:
-            s.bridge?.ethValidators != null
-              ? `${s.bridge.ethValidators} / need ${s.bridge.ethRequired ?? "?"}`
-              : "—",
-          h: s.bridge?.ethOk ? "contracts ok" : "unread / incomplete",
-        },
-        {
-          k: "PLS validators",
-          v:
-            s.bridge?.plsValidators != null
-              ? `${s.bridge.plsValidators} / need ${s.bridge.plsRequired ?? "?"}`
-              : "—",
-          h: s.bridge?.plsOk ? "contracts ok" : "unread / incomplete",
-        },
-        { k: "ETH head", v: fmtBlock(s.ethHeadBlock), h: "max reachable" },
-        { k: "PLS head", v: fmtBlock(s.plsHeadBlock ?? s.headBlock), h: "max reachable" },
-        { k: "Bridge 24h", v: fmtPct(cu.h24), h: "UP + DEGRADED" },
-        { k: "Bridge 7d", v: fmtPct(cu.d7), h: "rolling" },
-        {
-          k: "Samples",
-          v: summary?.sampleCount != null ? String(summary.sampleCount) : "—",
-          h: summary?.firstAt ? `since ${fmtTime(summary.firstAt)}` : "keep probing",
-        },
-      ]
-    : [
-        { k: "Head block", v: fmtBlock(s.headBlock), h: "max across reachable RPCs" },
-        {
-          k: "RPCs up",
-          v: s.rpc ? `${s.rpc.reachable ?? s.rpc.healthy}/${s.rpc.total}` : "—",
-          h: s.rpc?.healthy != null ? `${s.rpc.healthy} ready (not syncing)` : "this check",
-        },
-        { k: "Chain 24h", v: fmtPct(cu.h24), h: "UP + DEGRADED" },
-        { k: "Chain 7d", v: fmtPct(cu.d7), h: "rolling" },
-        { k: "Chain 30d", v: fmtPct(cu.d30), h: "rolling" },
-        { k: "Gateway 24h", v: fmtPct(gw.h24), h: "avg healthy share" },
-        {
-          k: "Samples",
-          v: summary?.sampleCount != null ? String(summary.sampleCount) : "—",
-          h: summary?.firstAt ? `since ${fmtTime(summary.firstAt)}` : "keep probing",
-        },
-      ];
-  renderStatCards($("stats"), cards);
 }
 
 export function renderBridgeSides(sample) {
@@ -151,82 +98,6 @@ export function renderEndpoints(list, mountId) {
   });
 }
 
-function svgEl(name, attrs = {}) {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", name);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  return node;
-}
-
-export function renderChart(samples) {
-  const el = $("chart");
-  clearEl(el);
-  const rows = samples?.length ? samples : [];
-  if (rows.length < 2) {
-    const svg = svgEl("svg", {
-      viewBox: "0 0 100 24",
-      preserveAspectRatio: "none",
-      role: "img",
-      "aria-label": "Not enough history yet",
-    });
-    const text = svgEl("text", {
-      x: "2",
-      y: "14",
-      fill: "#8f8a82",
-      "font-size": "4",
-      "font-family": "monospace",
-    });
-    text.textContent = "History builds as probes run…";
-    svg.appendChild(text);
-    el.appendChild(svg);
-    return;
-  }
-  const w = 600;
-  const h = 72;
-  const pad = 4;
-  const n = rows.length;
-  const pts = rows.map((r, i) => {
-    const x = pad + (i / (n - 1)) * (w - pad * 2);
-    const up = r.verdict === "UP" || r.verdict === "DEGRADED";
-    const y = up ? h * 0.28 : h * 0.78;
-    const color = r.verdict === "UP" ? "#3ecf8e" : r.verdict === "DEGRADED" ? "#e8a838" : "#e24b4b";
-    return { x, y, color };
-  });
-  const svg = svgEl("svg", {
-    viewBox: `0 0 ${w} ${h}`,
-    preserveAspectRatio: "none",
-    role: "img",
-    "aria-label": "Uptime sparkline",
-  });
-  svg.appendChild(
-    svgEl("line", {
-      x1: pad,
-      y1: h * 0.28,
-      x2: w - pad,
-      y2: h * 0.28,
-      stroke: "#2a2a32",
-      "stroke-dasharray": "3 4",
-    })
-  );
-  svg.appendChild(
-    svgEl("line", {
-      x1: pad,
-      y1: h * 0.78,
-      x2: w - pad,
-      y2: h * 0.78,
-      stroke: "#2a2a32",
-      "stroke-dasharray": "3 4",
-    })
-  );
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-  svg.appendChild(svgEl("path", { d, fill: "none", stroke: "#9a958c", "stroke-width": "1.5" }));
-  for (const p of pts) {
-    svg.appendChild(
-      svgEl("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: "2.2", fill: p.color })
-    );
-  }
-  el.appendChild(svg);
-}
-
 export function paintTabVerdict(laneId, verdict) {
   const btn = document.querySelector(`.lane-tab[data-lane="${laneId}"]`);
   if (btn) {
@@ -252,7 +123,7 @@ export function paintTabVerdict(laneId, verdict) {
 
 export function renderPayload(payload, mode) {
   const sample = payload.sample;
-  const summary = payload.summary;
+  const laneId = normalizeLane(payload.lane);
   if (payload.lane) paintTabVerdict(payload.lane, sample?.verdict);
 
   if (!sample) {
@@ -265,13 +136,13 @@ export function renderPayload(payload, mode) {
   $("verdictBig").textContent = sample.verdict;
   $("verdictDetail").textContent = sample.verdictDetail;
   $("shareText").textContent = sample.shareLine;
-  const modeNote = mode === "pages" ? "browser probe · local history" : "auto every 60s";
+  const modeNote = mode === "pages" ? "browser probe" : "auto every 60s";
   const metaEl = $("meta");
   clearEl(metaEl);
   const metaLines = [
     `Checked ${fmtTime(sample.checkedAt)}`,
-    String(sample.network || metaFor().id),
-    sample.chainId != null ? `chain ${sample.chainId}` : metaFor().id,
+    String(sample.network || metaFor(laneId).id),
+    sample.chainId != null ? `chain ${sample.chainId}` : metaFor(laneId).id,
     modeNote,
   ];
   metaLines.forEach((line, i) => {
@@ -279,7 +150,7 @@ export function renderPayload(payload, mode) {
     metaEl.appendChild(document.createTextNode(line));
   });
 
-  const showBridge = metaFor().showBridge;
+  const showBridge = metaFor(laneId).showBridge;
   if (showBridge) {
     const b = sample.bridge || {};
     $("bridgeSummary").textContent = `ETH ${b.ethOk ? "ok" : "fail"} · PLS ${b.plsOk ? "ok" : "fail"}`;
@@ -290,8 +161,13 @@ export function renderPayload(payload, mode) {
     ? `${sample.rpc.reachable ?? sample.rpc.healthy}/${sample.rpc.total} reachable · ${sample.rpc.healthy} ready`
     : "—";
 
-  renderStats(sample, summary, showBridge);
   renderEndpoints(sample.rpc?.endpoints, "rpcGrid");
-  renderEndpoints(sample.explorers, "explorerGrid");
-  renderChart(summary?.recent || []);
+  const sides = sample.explorers || [];
+  const sideSection = $("sideSection");
+  const explorerGrid = $("explorerGrid");
+  const showSides = sides.length > 0;
+  if (sideSection) sideSection.hidden = !showSides;
+  if (explorerGrid) explorerGrid.hidden = !showSides;
+  if (showSides) renderEndpoints(sides, "explorerGrid");
+  else if (explorerGrid) clearEl(explorerGrid);
 }

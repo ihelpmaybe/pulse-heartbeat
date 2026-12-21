@@ -54,6 +54,26 @@ test("bridge loadConfig has dual contracts", () => {
   assert.equal(c.pls.chainId, 369);
 });
 
+test("browser probes skip dead or CORS-blocked HTML targets", () => {
+  const pulseUrls = [
+    ...(raw.lanes.pulse.endpoints || []).map((e) => e.url),
+    ...(raw.lanes.pulse.explorers || []).map((e) => e.url),
+  ].join(" ");
+  const ethKinds = (raw.lanes.eth.explorers || []).map((e) => e.kind);
+  const ethUrls = [
+    ...(raw.lanes.eth.endpoints || []).map((e) => e.url),
+    ...(raw.lanes.eth.explorers || []).map((e) => e.url),
+  ].join(" ");
+  assert.equal(pulseUrls.includes("rpc.pulsechainstats.com"), false);
+  assert.equal(pulseUrls.includes("https://scan.pulsechain.com/"), false);
+  assert.equal(ethUrls.includes("https://etherscan.io/"), false);
+  assert.equal(ethUrls.includes("https://beaconcha.in/"), false);
+  assert.equal(ethUrls.includes("eth.llamarpc.com"), false);
+  assert.equal(ethUrls.includes("rpc.ankr.com"), false);
+  assert.ok(ethKinds.every((k) => k !== "http"));
+  assert.deepEqual(raw.lanes.bridge.sides || [], []);
+});
+
 test("pulse probe returns verdict shape (live network)", async () => {
   const config = pulse.loadConfig(raw.lanes.pulse);
   const sample = await pulse.runProbe(config, null);
